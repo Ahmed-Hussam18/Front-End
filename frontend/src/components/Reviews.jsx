@@ -17,6 +17,10 @@ const Reviews = ({ productId }) => {
   const [userReview, setUserReview] = useState(null);
 
   useEffect(() => {
+    setReviews([]);
+    setUserReview(null);
+    setFormData({ rating: 5, comment: "" });
+    setLoading(true);
     loadReviews();
     if (user) {
       checkUserReview();
