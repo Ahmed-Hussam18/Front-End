@@ -125,7 +125,7 @@ const Home = () => {
                   </InputGroup.Text>
                   <Form.Control
                     type="text"
-                    placeholder="Search by name or description..."
+                    placeholder="Search"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="border-0"
@@ -240,20 +240,20 @@ const Home = () => {
             priceRange[0] > 0 ||
             priceRange[1] < 15000 ||
             minRating > 0) && (
-              <Button
-                variant="outline-secondary"
-                size="sm"
-                onClick={() => {
-                  setSearchTerm("");
-                  setSelectedCategory("All");
-                  setPriceRange([0, 15000]);
-                  setMinRating(0);
-                  setSortBy("default");
-                }}
-              >
-                Clear All Filters
-              </Button>
-            )}
+            <Button
+              variant="outline-secondary"
+              size="sm"
+              onClick={() => {
+                setSearchTerm("");
+                setSelectedCategory("All");
+                setPriceRange([0, 15000]);
+                setMinRating(0);
+                setSortBy("default");
+              }}
+            >
+              Clear All Filters
+            </Button>
+          )}
         </div>
 
         {filteredProducts.length === 0 ? (
