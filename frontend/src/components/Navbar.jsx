@@ -51,7 +51,7 @@ const NavigationBar = () => {
                 <Nav.Link as={Link} to="/profile" className="me-3">
                   Profile
                 </Nav.Link>
-                <Nav.Link className="me-3" disabled>
+                <Nav.Link className="me-3" style={{ pointerEvents: "none" }}>
                   Welcome, {user.name || user.email}!
                 </Nav.Link>
                 <Nav.Link onClick={handleLogout}>Logout</Nav.Link>
