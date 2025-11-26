@@ -1,8 +1,8 @@
-import { Navbar, Nav, Container, Badge } from 'react-bootstrap';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
-import { useFavourites } from '../context/FavouritesContext';
+import { Navbar, Nav, Container, Badge } from "react-bootstrap";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
+import { useFavourites } from "../context/FavouritesContext";
 
 const NavigationBar = () => {
   const { user, logout } = useAuth();
@@ -12,7 +12,7 @@ const NavigationBar = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate("/login");
   };
 
   const cartCount = cartItems?.length || 0;
@@ -33,13 +33,11 @@ const NavigationBar = () => {
             {user && (
               <>
                 <Nav.Link as={Link} to="/cart">
-                  Cart{' '}
-                  {cartCount > 0 && (
-                    <Badge bg="primary">{cartCount}</Badge>
-                  )}
+                  Cart{" "}
+                  {cartCount > 0 && <Badge bg="primary">{cartCount}</Badge>}
                 </Nav.Link>
                 <Nav.Link as={Link} to="/favourites">
-                  Favourites{' '}
+                  Favourites{" "}
                   {favouritesCount > 0 && (
                     <Badge bg="danger">{favouritesCount}</Badge>
                   )}
@@ -53,9 +51,9 @@ const NavigationBar = () => {
                 <Nav.Link as={Link} to="/profile" className="me-3">
                   Profile
                 </Nav.Link>
-                <Navbar.Text className="me-3 align-self-center">
+                <Nav.Link className="me-3" disabled>
                   Welcome, {user.name || user.email}!
-                </Navbar.Text>
+                </Nav.Link>
                 <Nav.Link onClick={handleLogout}>Logout</Nav.Link>
               </>
             ) : (
@@ -76,4 +74,3 @@ const NavigationBar = () => {
 };
 
 export default NavigationBar;
-
