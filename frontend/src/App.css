@@ -10,7 +10,7 @@
 
 .product-image {
   object-fit: cover;
-  height: auto;
+  height: 20px;
 }
 
 body {
