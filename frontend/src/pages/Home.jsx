@@ -238,7 +238,7 @@ const Home = () => {
                     <Form.Label className="fw-semibold">
                       Min Rating:{" "}
                       <span className="text-warning">
-                        ⭐ {minRating.toFixed(1)}+
+                        ⭐ {debouncedMinRating.toFixed(1)}+
                       </span>
                     </Form.Label>
                     <Form.Range
