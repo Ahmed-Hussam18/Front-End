@@ -48,7 +48,14 @@ const Home = () => {
 
   useEffect(() => {
     filterProducts();
-  }, [products, searchTerm, selectedCategory, debouncedPriceRange, debouncedMinRating, sortBy]);
+  }, [
+    products,
+    searchTerm,
+    selectedCategory,
+    debouncedPriceRange,
+    debouncedMinRating,
+    sortBy,
+  ]);
 
   const loadProducts = async () => {
     try {
@@ -81,11 +88,14 @@ const Home = () => {
 
     filtered = filtered.filter(
       (product) =>
-        product.price >= debouncedPriceRange[0] && product.price <= debouncedPriceRange[1]
+        product.price >= debouncedPriceRange[0] &&
+        product.price <= debouncedPriceRange[1]
     );
 
     if (debouncedMinRating > 0) {
-      filtered = filtered.filter((product) => product.rating >= debouncedMinRating);
+      filtered = filtered.filter(
+        (product) => product.rating >= debouncedMinRating
+      );
     }
 
     const sorted = [...filtered];
@@ -258,20 +268,20 @@ const Home = () => {
             priceRange[0] > 0 ||
             priceRange[1] < 15000 ||
             minRating > 0) && (
-              <Button
-                variant="outline-secondary"
-                size="sm"
-                onClick={() => {
-                  setSearchTerm("");
-                  setSelectedCategory("All");
-                  setPriceRange([0, 15000]);
-                  setMinRating(0);
-                  setSortBy("default");
-                }}
-              >
-                Clear All Filters
-              </Button>
-            )}
+            <Button
+              variant="outline-secondary"
+              size="sm"
+              onClick={() => {
+                setSearchTerm("");
+                setSelectedCategory("All");
+                setPriceRange([0, 15000]);
+                setMinRating(0);
+                setSortBy("default");
+              }}
+            >
+              Clear All Filters
+            </Button>
+          )}
         </div>
 
         {filteredProducts.length === 0 ? (
