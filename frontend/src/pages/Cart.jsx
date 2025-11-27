@@ -171,6 +171,7 @@ const Cart = () => {
                           <img
                             src={item.product.image}
                             alt={item.product.name}
+                            loading="lazy"
                             style={{
                               width: "60px",
                               height: "60px",

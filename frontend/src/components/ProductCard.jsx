@@ -40,6 +40,7 @@ const ProductCard = ({ product }) => {
           <Card.Img
             variant="top"
             src={product.image}
+            loading="lazy"
             style={{ height: '200px', objectFit: 'cover', cursor: 'pointer' }}
           />
         </Link>

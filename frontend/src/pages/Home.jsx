@@ -19,6 +19,7 @@ const Home = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [priceRange, setPriceRange] = useState([0, 15000]);
+  const [debouncedPriceRange, setDebouncedPriceRange] = useState([0, 15000]);
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState("default");
   const [loading, setLoading] = useState(true);
@@ -28,9 +29,17 @@ const Home = () => {
     loadProducts();
   }, []);
 
+  // Debounce price range changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedPriceRange(priceRange);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [priceRange]);
+
   useEffect(() => {
     filterProducts();
-  }, [products, searchTerm, selectedCategory, priceRange, minRating, sortBy]);
+  }, [products, searchTerm, selectedCategory, debouncedPriceRange, minRating, sortBy]);
 
   const loadProducts = async () => {
     try {
@@ -63,7 +72,7 @@ const Home = () => {
 
     filtered = filtered.filter(
       (product) =>
-        product.price >= priceRange[0] && product.price <= priceRange[1]
+        product.price >= debouncedPriceRange[0] && product.price <= debouncedPriceRange[1]
     );
 
     if (minRating > 0) {
@@ -240,20 +249,20 @@ const Home = () => {
             priceRange[0] > 0 ||
             priceRange[1] < 15000 ||
             minRating > 0) && (
-            <Button
-              variant="outline-secondary"
-              size="sm"
-              onClick={() => {
-                setSearchTerm("");
-                setSelectedCategory("All");
-                setPriceRange([0, 15000]);
-                setMinRating(0);
-                setSortBy("default");
-              }}
-            >
-              Clear All Filters
-            </Button>
-          )}
+              <Button
+                variant="outline-secondary"
+                size="sm"
+                onClick={() => {
+                  setSearchTerm("");
+                  setSelectedCategory("All");
+                  setPriceRange([0, 15000]);
+                  setMinRating(0);
+                  setSortBy("default");
+                }}
+              >
+                Clear All Filters
+              </Button>
+            )}
         </div>
 
         {filteredProducts.length === 0 ? (
