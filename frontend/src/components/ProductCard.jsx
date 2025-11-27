@@ -18,7 +18,10 @@ const ProductCard = ({ product }) => {
     }
   };
 
-  const handleFavouriteToggle = () => {
+  const handleFavouriteToggle = (e) => {
+    e.preventDefault(); // Prevent link navigation if inside a link
+    e.currentTarget.blur(); // Remove focus/hover state
+
     if (user) {
       if (isFavourite) {
         const favouriteItem = favourites.find(
