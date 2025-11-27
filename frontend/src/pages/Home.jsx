@@ -243,7 +243,7 @@ const Home = () => {
                     </Form.Label>
                     <Form.Range
                       min={0}
-                      max={5}
+                      max={15000}
                       step={0.5}
                       value={minRating}
                       onChange={(e) => setMinRating(parseFloat(e.target.value))}
