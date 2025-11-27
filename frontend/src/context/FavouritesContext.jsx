@@ -41,8 +41,13 @@ export const FavouritesProvider = ({ children }) => {
   const addToFavourites = async (product) => {
     if (!user) return;
 
+    // Prevent duplicates
+    if (favourites.some(item => item.productId === product.id)) {
+      return;
+    }
+
     // Optimistic update
-    const tempId = Date.now(); // Temporary ID for UI
+    const tempId = Date.now();
     const optimisticItem = {
       id: tempId,
       userId: user.id,
@@ -53,12 +58,17 @@ export const FavouritesProvider = ({ children }) => {
     setFavourites(prev => [...prev, optimisticItem]);
 
     try {
-      await favouritesAPI.addToFavourites({
+      const response = await favouritesAPI.addToFavourites({
         userId: user.id,
         productId: product.id,
         product: product,
       });
-      loadFavourites(true); // Silent reload to get real ID
+
+      // Update the optimistic item with the real ID from server
+      const newItem = response.data;
+      setFavourites(prev => prev.map(item =>
+        item.id === tempId ? newItem : item
+      ));
     } catch (error) {
       console.error('Error adding to favourites:', error);
       setFavourites(prev => prev.filter(item => item.id !== tempId)); // Rollback
@@ -69,13 +79,15 @@ export const FavouritesProvider = ({ children }) => {
     if (!user) return;
 
     const previousFavourites = [...favourites];
+    const itemToRemove = favourites.find(item => item.id === id);
+
+    if (!itemToRemove) return;
 
     // Optimistic update
     setFavourites(prev => prev.filter(item => item.id !== id));
 
     try {
       await favouritesAPI.removeFromFavourites(id);
-      // No need to reload if successful
     } catch (error) {
       console.error('Error removing from favourites:', error);
       setFavourites(previousFavourites); // Rollback
@@ -95,4 +107,3 @@ export const FavouritesProvider = ({ children }) => {
     </FavouritesContext.Provider>
   );
 };
-
