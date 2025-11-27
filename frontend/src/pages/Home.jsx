@@ -21,6 +21,7 @@ const Home = () => {
   const [priceRange, setPriceRange] = useState([0, 15000]);
   const [debouncedPriceRange, setDebouncedPriceRange] = useState([0, 15000]);
   const [minRating, setMinRating] = useState(0);
+  const [debouncedMinRating, setDebouncedMinRating] = useState(0);
   const [sortBy, setSortBy] = useState("default");
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
@@ -37,9 +38,17 @@ const Home = () => {
     return () => clearTimeout(timer);
   }, [priceRange]);
 
+  // Debounce rating changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedMinRating(minRating);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [minRating]);
+
   useEffect(() => {
     filterProducts();
-  }, [products, searchTerm, selectedCategory, debouncedPriceRange, minRating, sortBy]);
+  }, [products, searchTerm, selectedCategory, debouncedPriceRange, debouncedMinRating, sortBy]);
 
   const loadProducts = async () => {
     try {
@@ -75,8 +84,8 @@ const Home = () => {
         product.price >= debouncedPriceRange[0] && product.price <= debouncedPriceRange[1]
     );
 
-    if (minRating > 0) {
-      filtered = filtered.filter((product) => product.rating >= minRating);
+    if (debouncedMinRating > 0) {
+      filtered = filtered.filter((product) => product.rating >= debouncedMinRating);
     }
 
     const sorted = [...filtered];
