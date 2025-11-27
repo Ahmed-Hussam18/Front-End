@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { useAuth } from './AuthContext';
 import { favouritesAPI } from '../utils/api';
 
@@ -16,6 +16,11 @@ export const FavouritesProvider = ({ children }) => {
   const { user } = useAuth();
   const [favourites, setFavourites] = useState([]);
   const [loading, setLoading] = useState(false);
+  const favouritesRef = useRef(favourites);
+
+  useEffect(() => {
+    favouritesRef.current = favourites;
+  }, [favourites]);
 
   useEffect(() => {
     if (user) {
@@ -53,6 +58,7 @@ export const FavouritesProvider = ({ children }) => {
       userId: user.id,
       productId: product.id,
       product: product,
+      isTemp: true,
     };
 
     setFavourites(prev => [...prev, optimisticItem]);
@@ -64,8 +70,17 @@ export const FavouritesProvider = ({ children }) => {
         product: product,
       });
 
-      // Update the optimistic item with the real ID from server
       const newItem = response.data;
+
+      // Check if item was removed while we were waiting
+      if (!favouritesRef.current.some(item => item.id === tempId)) {
+        // Item was removed locally, so we must remove it from server too
+        // We use the newItem.id because that's what the server knows
+        await favouritesAPI.removeFromFavourites(newItem.id);
+        return;
+      }
+
+      // Update the optimistic item with the real ID from server
       setFavourites(prev => prev.map(item =>
         item.id === tempId ? newItem : item
       ));
@@ -85,6 +100,11 @@ export const FavouritesProvider = ({ children }) => {
 
     // Optimistic update
     setFavourites(prev => prev.filter(item => item.id !== id));
+
+    // If it's a temp item, we don't need to call API (addToFavourites will handle cleanup)
+    if (itemToRemove.isTemp) {
+      return;
+    }
 
     try {
       await favouritesAPI.removeFromFavourites(id);
