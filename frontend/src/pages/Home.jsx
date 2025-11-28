@@ -30,7 +30,6 @@ const Home = () => {
     loadProducts();
   }, []);
 
-  // Debounce price range changes
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedPriceRange(priceRange);
@@ -38,7 +37,6 @@ const Home = () => {
     return () => clearTimeout(timer);
   }, [priceRange]);
 
-  // Debounce rating changes
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedMinRating(minRating);
@@ -238,7 +236,7 @@ const Home = () => {
                     <Form.Label className="fw-semibold">
                       Min Rating:{" "}
                       <span className="text-warning">
-                        ⭐ {debouncedMinRating.toFixed(1)}+
+                        ⭐ {minRating.toFixed(1)}+
                       </span>
                     </Form.Label>
                     <Form.Range
@@ -256,7 +254,7 @@ const Home = () => {
           </Card.Body>
         </Card>
 
-        <div className="mb-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+        <div className="mb-4 d-flex justify-content-between align-items-center">
           <div>
             <Badge bg="info" className="fs-6 px-3 py-2">
               Showing <strong>{filteredProducts.length}</strong> of{" "}
@@ -271,7 +269,6 @@ const Home = () => {
             <Button
               variant="outline-secondary"
               size="sm"
-              className="flex-shrink-0"
               onClick={() => {
                 setSearchTerm("");
                 setSelectedCategory("All");
