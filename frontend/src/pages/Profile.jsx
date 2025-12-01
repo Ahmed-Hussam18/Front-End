@@ -79,20 +79,14 @@ const Profile = () => {
 
     setLoading(true);
     try {
-      const response = await userAPI.updateUser(user.id, formData);
+      await userAPI.updateUser(user.id, formData);
+      toast.success("Profile updated successfully!");
       const updatedUser = { ...user, ...formData };
       localStorage.setItem("user", JSON.stringify(updatedUser));
-      toast.success("Profile updated successfully!");
       window.location.reload();
     } catch (error) {
+      toast.error("Failed to update profile. Please try again.");
       console.error("Error updating profile:", error);
-      if (error.response?.status === 404) {
-        toast.error("User not found. Please try again.");
-      } else if (error.response?.status === 401) {
-        toast.error("You are not authorized to update this profile.");
-      } else {
-        toast.error("Failed to update profile. Please try again.");
-      }
     } finally {
       setLoading(false);
     }
