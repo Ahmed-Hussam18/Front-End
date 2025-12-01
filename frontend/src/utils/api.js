@@ -77,7 +77,7 @@ export const reviewsAPI = {
 };
 
 export const userAPI = {
-  updateUser: (id, userData) => api.patch(`/users/${id}`, userData),
+  updateUser: (id, userData) => api.put(`/users/${id}`, userData),
   getUser: (id) => api.get(`/users/${id}`),
 };
 
