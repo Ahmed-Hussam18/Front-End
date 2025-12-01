@@ -124,8 +124,13 @@ const Home = () => {
 
   if (loading) {
     return (
-      <Container className="text-center py-5">
-        <h3>Loading products...</h3>
+      <Container className="text-center py-5" style={{ minHeight: "70vh" }}>
+        <div
+          className="d-flex align-items-center justify-content-center"
+          style={{ height: "100%" }}
+        >
+          <h3>Loading products...</h3>
+        </div>
       </Container>
     );
   }
