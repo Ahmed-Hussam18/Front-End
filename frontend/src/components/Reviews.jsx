@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, Form, Button, Badge, Alert, Row, Col } from "react-bootstrap";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
-import { reviewsAPI } from "../utils/api";
+import { reviewsAPI, userAPI } from "../utils/api";
 import { getFirstAndLastName } from "../utils/nameFormatter";
 
 const Reviews = ({ productId }) => {
@@ -16,6 +16,7 @@ const Reviews = ({ productId }) => {
     comment: "",
   });
   const [userReview, setUserReview] = useState(null);
+  const [reviewAuthors, setReviewAuthors] = useState({});
 
   useEffect(() => {
     setReviews([]);
@@ -28,11 +29,28 @@ const Reviews = ({ productId }) => {
     }
   }, [productId, user]);
 
-  // Loads all reviews for the current product.
+  // Loads all reviews for the current product and fetches author names.
   const loadReviews = async () => {
     try {
       const response = await reviewsAPI.getReviews(productId);
-      setReviews(response.data || []);
+      const reviewsList = response.data || [];
+      setReviews(reviewsList);
+
+      // Fetch user details for each review author
+      const authors = {};
+      for (const review of reviewsList) {
+        if (review.userId && !authors[review.userId]) {
+          try {
+            const userRes = await userAPI.getUser(review.userId);
+            authors[review.userId] =
+              userRes.data.name || userRes.data.email || "Anonymous";
+          } catch (err) {
+            console.error(`Error fetching user ${review.userId}:`, err);
+            authors[review.userId] = "Anonymous";
+          }
+        }
+      }
+      setReviewAuthors(authors);
     } catch (error) {
       console.error("Error loading reviews:", error);
     } finally {
@@ -89,7 +107,6 @@ const Reviews = ({ productId }) => {
         const response = await reviewsAPI.createReview({
           userId: user.id,
           productId: productId,
-          userName: user.name || user.email,
           rating: ratingValue,
           comment: formData.comment,
           date: new Date().toISOString(),
@@ -98,6 +115,11 @@ const Reviews = ({ productId }) => {
         // Immediately reflect the new review in UI and in userReview state
         if (created) {
           setUserReview(created);
+          // Store current user name for this review
+          setReviewAuthors((prev) => ({
+            ...prev,
+            [user.id]: user.name || user.email,
+          }));
           setReviews((prev) => [
             created,
             ...prev.filter((r) => r.id !== created.id),
@@ -273,7 +295,9 @@ const Reviews = ({ productId }) => {
                 <div className="d-flex justify-content-between align-items-start mb-2">
                   <div>
                     <strong>
-                      {getFirstAndLastName(review.userName) || "Anonymous"}
+                      {getFirstAndLastName(
+                        reviewAuthors[review.userId] || "Anonymous"
+                      )}
                     </strong>
                     <div className="mt-1">
                       {renderStars(review.rating)}
