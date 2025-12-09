@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useFavourites } from "../context/FavouritesContext";
+import { getFirstNameOnly } from "../utils/nameFormatter";
 
 const NavigationBar = () => {
   const { user, logout } = useAuth();
@@ -10,11 +11,13 @@ const NavigationBar = () => {
   const { favourites } = useFavourites();
   const navigate = useNavigate();
 
+  // Logs out the current user and redirects to the login page.
   const handleLogout = () => {
     logout();
     navigate("/login");
   };
 
+  // Derived counts for badges shown in the nav.
   const cartCount = cartItems?.length || 0;
   const favouritesCount = favourites?.length || 0;
 
@@ -52,7 +55,7 @@ const NavigationBar = () => {
                   Profile
                 </Nav.Link>
                 <Nav.Link className="me-3" style={{ pointerEvents: "none" }}>
-                  Welcome, {user.name || user.email}!
+                  Welcome, {getFirstNameOnly(user.name) || user.email}!
                 </Nav.Link>
                 <Nav.Link onClick={handleLogout}>Logout</Nav.Link>
               </>

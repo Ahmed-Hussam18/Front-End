@@ -3,6 +3,7 @@ import { Card, Form, Button, Badge, Alert, Row, Col } from "react-bootstrap";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
 import { reviewsAPI } from "../utils/api";
+import { getFirstAndLastName } from "../utils/nameFormatter";
 
 const Reviews = ({ productId }) => {
   const { user } = useAuth();
@@ -27,6 +28,7 @@ const Reviews = ({ productId }) => {
     }
   }, [productId, user]);
 
+  // Loads all reviews for the current product.
   const loadReviews = async () => {
     try {
       const response = await reviewsAPI.getReviews(productId);
@@ -38,6 +40,7 @@ const Reviews = ({ productId }) => {
     }
   };
 
+  // Checks if the current user already wrote a review for this product.
   const checkUserReview = async () => {
     try {
       const response = await reviewsAPI.getUserReview(user.id, productId);
@@ -53,6 +56,7 @@ const Reviews = ({ productId }) => {
     }
   };
 
+  // Creates or updates the user's review for the product.
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!user) {
@@ -62,27 +66,49 @@ const Reviews = ({ productId }) => {
 
     setSubmitting(true);
     try {
+      // Ensure rating is stored as a number
+      const ratingValue = Number(formData.rating) || 0;
+
       if (userReview) {
-        await reviewsAPI.updateReview(userReview.id, {
-          rating: formData.rating,
+        const response = await reviewsAPI.updateReview(userReview.id, {
+          rating: ratingValue,
           comment: formData.comment,
+          userName: user.name || user.email,
         });
+        const updated = response.data || {
+          ...userReview,
+          rating: ratingValue,
+          comment: formData.comment,
+        };
+        setUserReview(updated);
+        setReviews((prev) =>
+          prev.map((r) => (r.id === updated.id ? updated : r))
+        );
         toast.success("Review updated successfully!");
       } else {
-        await reviewsAPI.createReview({
+        const response = await reviewsAPI.createReview({
           userId: user.id,
           productId: productId,
           userName: user.name || user.email,
-          rating: formData.rating,
+          rating: ratingValue,
           comment: formData.comment,
           date: new Date().toISOString(),
         });
+        const created = response.data;
+        // Immediately reflect the new review in UI and in userReview state
+        if (created) {
+          setUserReview(created);
+          setReviews((prev) => [
+            created,
+            ...prev.filter((r) => r.id !== created.id),
+          ]);
+        }
         toast.success("Review submitted successfully!");
       }
+
       setShowForm(false);
       setFormData({ rating: 5, comment: "" });
-      loadReviews();
-      if (user) checkUserReview();
+      // keep existing loadReviews/checkUserReview calls optional now that we updated state directly
     } catch (error) {
       toast.error("Failed to submit review. Please try again.");
       console.error("Error submitting review:", error);
@@ -91,6 +117,7 @@ const Reviews = ({ productId }) => {
     }
   };
 
+  // Deletes the specified review after user confirmation.
   const handleDelete = async (reviewId) => {
     if (!window.confirm("Are you sure you want to delete your review?")) {
       return;
@@ -114,6 +141,16 @@ const Reviews = ({ productId }) => {
           reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
         ).toFixed(1)
       : 0;
+
+  // Helper to render only the filled star icons
+  const renderStars = (rating) => {
+    const filled = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+    return [...Array(filled)].map((_, i) => (
+      <span key={i} className="text-warning">
+        ⭐
+      </span>
+    ));
+  };
 
   if (loading) {
     return <div className="text-center py-3">Loading reviews...</div>;
@@ -200,17 +237,8 @@ const Reviews = ({ productId }) => {
               <div>
                 <h6>Your Review</h6>
                 <div className="mb-2">
-                  {[...Array(5)].map((_, i) => (
-                    <span
-                      key={i}
-                      style={{
-                        color: i < userReview.rating ? "#ffc107" : "#ccc",
-                      }}
-                    >
-                      ⭐
-                    </span>
-                  ))}
-                  <span className="ms-2">{userReview.rating} / 5</span>
+                  {renderStars(userReview.rating)}
+                  <span className="ms-2">{Number(userReview.rating)} / 5</span>
                 </div>
                 <p className="mb-0">{userReview.comment}</p>
                 <small className="text-muted">
@@ -244,19 +272,12 @@ const Reviews = ({ productId }) => {
               <Card.Body>
                 <div className="d-flex justify-content-between align-items-start mb-2">
                   <div>
-                    <strong>{review.userName || "Anonymous"}</strong>
+                    <strong>
+                      {getFirstAndLastName(review.userName) || "Anonymous"}
+                    </strong>
                     <div className="mt-1">
-                      {[...Array(5)].map((_, i) => (
-                        <span
-                          key={i}
-                          style={{
-                            color: i < review.rating ? "#ffc107" : "#ccc",
-                          }}
-                        >
-                          ⭐
-                        </span>
-                      ))}
-                      <span className="ms-2">{review.rating} / 5</span>
+                      {renderStars(review.rating)}
+                      <span className="ms-2">{Number(review.rating)} / 5</span>
                     </div>
                   </div>
                   <small className="text-muted">
