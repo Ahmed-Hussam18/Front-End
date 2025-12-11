@@ -23,6 +23,7 @@ const Profile = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("profile");
   const [loading, setLoading] = useState(false);
+  const [editMode, setEditMode] = useState(false);
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [showCancelModal, setShowCancelModal] = useState(false);
@@ -52,6 +53,7 @@ const Profile = () => {
     loadOrders();
   }, [user, navigate]);
 
+  // Fetches the current user's orders and updates orders state.
   const loadOrders = async () => {
     if (!user) return;
     try {
@@ -65,6 +67,7 @@ const Profile = () => {
     }
   };
 
+  // Updates local form state when profile inputs change.
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -73,6 +76,7 @@ const Profile = () => {
     }));
   };
 
+  // Sends updated profile data to the API and refreshes stored user data.
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
     if (!user) return;
@@ -83,6 +87,7 @@ const Profile = () => {
       toast.success("Profile updated successfully!");
       const updatedUser = { ...user, ...formData };
       updateUser(updatedUser);
+      setEditMode(false);
     } catch (error) {
       toast.error("Failed to update profile. Please try again.");
       console.error("Error updating profile:", error);
@@ -91,11 +96,27 @@ const Profile = () => {
     }
   };
 
+  // Toggles edit mode on/off.
+  const toggleEditMode = () => {
+    if (editMode) {
+      // Reset form to current user data when cancelling edit
+      setFormData({
+        name: user.name || "",
+        email: user.email || "",
+        phone: user.phone || "",
+        address: user.address || "",
+      });
+    }
+    setEditMode(!editMode);
+  };
+
+  // Opens the cancel modal for the selected order.
   const handleCancelOrder = (order) => {
     setOrderToCancel(order);
     setShowCancelModal(true);
   };
 
+  // Confirms order cancellation via API and refreshes orders.
   const confirmCancelOrder = async () => {
     if (!orderToCancel) return;
 
@@ -114,6 +135,7 @@ const Profile = () => {
     }
   };
 
+  // Deletes an order after confirmation and refreshes orders list.
   const handleDeleteOrder = async (orderId) => {
     if (
       !window.confirm(
@@ -133,6 +155,7 @@ const Profile = () => {
     }
   };
 
+  // Returns a styled badge element for a given order status string.
   const getOrderStatusBadge = (status) => {
     const statusMap = {
       pending: { variant: "warning", text: "Pending" },
@@ -168,6 +191,25 @@ const Profile = () => {
         <Tab eventKey="profile" title="Profile Information">
           <Card>
             <Card.Body>
+              <div className="d-flex justify-content-between align-items-center mb-4">
+                <h5>Your Information</h5>
+                {editMode ? (
+                  <div className="d-flex gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={toggleEditMode}
+                      disabled={loading}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                ) : (
+                  <Button variant="primary" size="sm" onClick={toggleEditMode}>
+                    Edit
+                  </Button>
+                )}
+              </div>
               <Form onSubmit={handleProfileUpdate}>
                 <Row>
                   <Col md={6}>
@@ -179,6 +221,7 @@ const Profile = () => {
                         value={formData.name}
                         onChange={handleInputChange}
                         required
+                        disabled={!editMode}
                       />
                     </Form.Group>
                   </Col>
@@ -209,6 +252,7 @@ const Profile = () => {
                         value={formData.phone}
                         onChange={handleInputChange}
                         placeholder="Enter phone number"
+                        disabled={!editMode}
                       />
                     </Form.Group>
                   </Col>
@@ -221,13 +265,16 @@ const Profile = () => {
                         value={formData.address}
                         onChange={handleInputChange}
                         placeholder="Enter address"
+                        disabled={!editMode}
                       />
                     </Form.Group>
                   </Col>
                 </Row>
-                <Button variant="primary" type="submit" disabled={loading}>
-                  {loading ? "Updating..." : "Update Profile"}
-                </Button>
+                {editMode && (
+                  <Button variant="primary" type="submit" disabled={loading}>
+                    {loading ? "Updating..." : "Save Changes"}
+                  </Button>
+                )}
               </Form>
             </Card.Body>
           </Card>
