@@ -134,7 +134,7 @@ const Home = () => {
     <Container fluid className="py-4">
       <Container>
         <div className="text-center mb-5 py-4">
-          <h1 className="display-4 fw-bold mb-3">Electronics Store</h1>
+          <h1 className="display-4 fw-bold mb-3">Techno Store</h1>
           <p className="lead text-muted">Discover the latest in technology</p>
         </div>
 
