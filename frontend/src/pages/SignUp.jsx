@@ -1,14 +1,14 @@
-import { useState } from 'react';
-import { Container, Card, Form, Button } from 'react-bootstrap';
-import { Link, useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
-import { useAuth } from '../context/AuthContext';
+import { useState } from "react";
+import { Container, Card, Form, Button } from "react-bootstrap";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useAuth } from "../context/AuthContext";
 
 const SignUp = () => {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -16,17 +16,36 @@ const SignUp = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const nameRegex = /^[A-Za-z\s]{3,}$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    if (!nameRegex.test(name)) {
+      toast.error("Name must be at least 3 letters and contain only letters", {
+        position: "top-right",
+        autoClose: 3000,
+      });
+      return;
+    }
+
+    if (!emailRegex.test(email)) {
+      toast.error("Please enter a valid email address", {
+        position: "top-right",
+        autoClose: 3000,
+      });
+      return;
+    }
+
     if (password !== confirmPassword) {
-      toast.error('Passwords do not match', {
-        position: 'top-right',
+      toast.error("Passwords do not match", {
+        position: "top-right",
         autoClose: 3000,
       });
       return;
     }
 
     if (password.length < 6) {
-      toast.error('Password must be at least 6 characters', {
-        position: 'top-right',
+      toast.error("Password must be at least 6 characters", {
+        position: "top-right",
         autoClose: 3000,
       });
       return;
@@ -37,22 +56,25 @@ const SignUp = () => {
     setLoading(false);
 
     if (result.success) {
-      toast.success('Account created successfully! Welcome!', {
-        position: 'top-right',
+      toast.success("Account created successfully! Welcome!", {
+        position: "top-right",
         autoClose: 3000,
       });
-      navigate('/');
+      navigate("/");
     } else {
-      toast.error(result.error || 'Registration failed. Please try again.', {
-        position: 'top-right',
+      toast.error(result.error || "Registration failed. Please try again.", {
+        position: "top-right",
         autoClose: 3000,
       });
     }
   };
 
   return (
-    <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '80vh' }}>
-      <Card style={{ width: '400px' }}>
+    <Container
+      className="d-flex justify-content-center align-items-center"
+      style={{ minHeight: "80vh" }}
+    >
+      <Card style={{ width: "400px" }}>
         <Card.Body>
           <Card.Title className="text-center mb-4">
             <h2>Sign Up</h2>
@@ -106,7 +128,7 @@ const SignUp = () => {
               className="w-100 mb-3"
               disabled={loading}
             >
-              {loading ? 'Signing up...' : 'Sign Up'}
+              {loading ? "Signing up..." : "Sign Up"}
             </Button>
           </Form>
           <div className="text-center">
@@ -121,4 +143,3 @@ const SignUp = () => {
 };
 
 export default SignUp;
-
