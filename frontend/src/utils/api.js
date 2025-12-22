@@ -6,6 +6,8 @@ const API_URL =
     ? "https://back-end-jp7u.onrender.com"
     : "http://localhost:3001");
 
+console.log("Using API URL:", API_URL);
+
 const api = axios.create({
   baseURL: API_URL,
   headers: {
@@ -24,7 +26,12 @@ api.interceptors.request.use((config) => {
 export const authAPI = {
   register: (email, password, name) =>
     api.post("/register", { email, password, name }),
-  login: (email, password) => api.post("/login", { email, password }),
+  login: (email, password) => {
+    // Clear any existing token before login to avoid conflicts with previous sessions
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    return api.post("/login", { email, password });
+  },
   logout: () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");

@@ -67,15 +67,18 @@ const Cart = () => {
       for (const item of cartItems) {
         try {
           const { data: product } = await productsAPI.getById(item.productId);
-          const newStock = product.stock - item.quantity;
+          const newStock = Math.max(0, product.stock - item.quantity);
 
-          if (newStock >= 0) {
-            await productsAPI.updateProduct(item.productId, {
-              stock: newStock,
-            });
-          }
+          await productsAPI.updateProduct(item.productId, {
+            stock: newStock,
+          });
         } catch (err) {
-          console.error(`Failed to update stock for product ${item.productId}`, err);
+          console.error(
+            `Failed to update stock for product ${item.productId}`,
+            err
+          );
+          // Don't fail the entire order if stock update fails
+          // The order is already created
         }
       }
 
